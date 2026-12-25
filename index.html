@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شجرة هداياي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#e6e7e1;color:#1f3329;text-align:center}
+main{max-width:440px;margin:auto;padding:24px 16px 40px}
+h1{font-size:1.7rem;font-weight:900;margin:0 0 4px;line-height:1.4}
+p{margin:6px 0}
+svg{width:100%;max-width:360px;display:block;margin:8px auto}
+.gift{cursor:pointer;animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+button{font:700 1rem Cairo,sans-serif;border:0;border-radius:99px;padding:12px 22px;background:#b3362c;color:#fff;cursor:pointer;width:100%;margin-top:10px}
+button.alt{background:transparent;color:#1f3329;border:2px solid #1f3329}
+button:disabled{opacity:.5}
+input,textarea{font:inherit;width:100%;padding:11px 14px;border:1px solid #b9bfb4;border-radius:12px;margin-top:10px;background:#fff}
+dialog{border:0;border-radius:20px;padding:22px;width:min(92vw,380px);background:#f6f6f2;color:inherit}
+dialog::backdrop{background:#0008}
+.pick{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.pick label{font-size:1.8rem;border:2px solid transparent;border-radius:12px;padding:2px 8px;cursor:pointer}
+.pick input{position:absolute;opacity:0;width:0}
+.pick label:has(:checked){border-color:#b3362c;background:#fff}
+.pick label:has(:focus-visible){outline:2px solid #1f3329}
+#count{font-weight:700}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p>اكتبلي أي حاجة نفسك تقولهالي جوه هدية، وهقراها يوم 1 يناير 🎄</p>
+  <p id="timer"></p>
+  <svg id="tree" viewBox="0 0 360 420" role="img" aria-label="شجرة الهدايا">
+    <rect x="160" y="350" width="40" height="50" rx="4" fill="#6b4a32"/>
+    <path d="M180 190 330 365H30Z" fill="#1f4d38"/>
+    <path d="M180 110 300 275H60Z" fill="#27614a"/>
+    <path d="M180 35 265 180H95Z" fill="#2f7558"/>
+    <path d="m180 8 8 18 20 2-15 14 5 20-18-10-18 10 5-20-15-14 20-2z" fill="#e2a81f"/>
+    <ellipse cx="180" cy="402" rx="120" ry="8" fill="#0002"/>
+    <g id="gifts" font-size="28" text-anchor="middle"></g>
+  </svg>
+  <p id="count"></p>
+  <p id="status" role="status"></p>
+  <button id="add">🎁 اكتبلي هدية</button>
+  <button id="open" class="alt">أنا صاحب الشجرة</button>
+</main>
+
+<dialog id="addBox">
+  <form id="addForm">
+    <h2>اكتبلي حاجة</h2>
+    <div class="pick" id="pick"></div>
+    <input name="sender" placeholder="اسمك" maxlength="40" required>
+    <textarea name="message" rows="4" placeholder="اكتبلي كلام من قلبك، ذكرى، أمنية..." maxlength="500" required></textarea>
+    <p id="addErr" role="alert"></p>
+    <button>ابعت الهدية</button>
+    <button type="button" class="alt" data-close>إلغاء</button>
+  </form>
+</dialog>
+
+<dialog id="openBox">
+  <form id="openForm">
+    <h2>افتح هداياك</h2>
+    <input name="code" type="password" placeholder="الكود السري" required>
+    <p id="openErr" role="alert"></p>
+    <div id="list"></div>
+    <button>افتح</button>
+    <button type="button" class="alt" data-close>قفل</button>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== عدّل التلات سطور دول بس ======
+const MY_NAME = "Mohamed Ashraf Abozahda";
+const SUPABASE_URL = "https://vnclpnxusntqfnwzqego.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tuN355Medyd7jXSK_L7mhQ_ml1GEwMW";   // publishable key
+// =====================================
+
+const OPEN_AT = new Date("2027-01-01T00:00:00+02:00");
+const ICONS = ["🎁","⭐","🔔","🍬","❤️"];
+const $ = s => document.querySelector(s);
+const db = SUPABASE_URL && SUPABASE_KEY && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+$("#title").textContent = "شجرة " + MY_NAME;
+document.title = "شجرة " + MY_NAME;
+$("#pick").innerHTML = ICONS.map((g,i)=>
+  `<label><input type="radio" name="gift" value="${i}" ${i?"":"checked"}>${g}</label>`).join("");
+
+function tick(){
+  const s = Math.floor((OPEN_AT - Date.now())/1000);
+  $("#timer").textContent = s <= 0 ? "الهدايا جاهزة تتفتح 🎉"
+    : `فاضل ${Math.floor(s/86400)} يوم و ${Math.floor(s%86400/3600)} ساعة و ${Math.floor(s%3600/60)} دقيقة`;
+}
+tick(); setInterval(tick, 30000);
+
+// أماكن الهدايا على الشجرة
+const SPOTS = [[180,100],[155,145],[207,150],[180,190],[135,230],[228,228],[180,255],[110,275],[255,278],[145,300],[215,305],[180,335],[80,348],[280,348],[125,345],[237,345],[180,140],[180,295]];
+
+async function load(){
+  if(!db){ $("#status").textContent = "⚠️ لسه مش متوصلة بقاعدة البيانات، فالرسايل مش هتتحفظ."; $("#add").disabled = $("#open").disabled = true; return; }
+  const {data, error} = await db.rpc("list_gifts");
+  if(error){ $("#status").textContent = "حصلت مشكلة في التحميل، اعمل refresh."; return; }
+  $("#count").textContent = `على الشجرة ${data.length} هدية`;
+  $("#gifts").innerHTML = data.slice(0, SPOTS.length).map((g,i)=>
+    `<text class="gift" x="${SPOTS[i][0]}" y="${SPOTS[i][1]}">${ICONS[g.gift] || "🎁"}</text>`).join("");
+}
+
+$("#add").onclick = () => $("#addBox").showModal();
+$("#open").onclick = () => $("#openBox").showModal();
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => {
+  b.closest("dialog").close(); $("#list").textContent = ""; $("#openForm").reset();
+});
+
+$("#addForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button");
+  btn.disabled = true; $("#addErr").textContent = "";
+  const {error} = await db.rpc("add_gift", {
+    p_sender: f.sender.value.trim(), p_message: f.message.value.trim(), p_gift: Number(f.gift.value)});
+  btn.disabled = false;
+  if(error){ $("#addErr").textContent = "الهدية متبعتتش، جرّب تاني."; return; }
+  f.reset(); $("#addBox").close(); $("#status").textContent = "هديتك اتعلقت على الشجرة ✅"; load();
+};
+
+$("#openForm").onsubmit = async e => {
+  e.preventDefault();
+  $("#openErr").textContent = ""; $("#list").textContent = "";
+  const {data, error} = await db.rpc("open_gifts", {p_code: e.target.code.value});
+  if(error){
+    $("#openErr").textContent = error.message.includes("locked") ? "لسه! الهدايا بتتفتح يوم 1 يناير 🔒"
+      : error.message.includes("bad code") ? "الكود غلط." : "حصلت مشكلة، جرّب تاني.";
+    return;
+  }
+  if(!data.length) $("#openErr").textContent = "مفيش هدايا لسه.";
+  for(const g of data){
+    const p = document.createElement("p");
+    p.className = "msg";
+    p.textContent = `${ICONS[g.gift] || "🎁"} ${g.sender}:\n${g.message}`;
+    $("#list").append(p);
+  }
+};
+load();
+</script>
+</body>
+</html>
