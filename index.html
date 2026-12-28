@@ -27,9 +27,35 @@ dialog::backdrop{background:#0008}
 .pick label:has(:focus-visible){outline:2px solid #1f3329}
 #count{font-weight:700}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.gift{transform-box:fill-box;transform-origin:50% 0;animation:drop .7s ease-out both,swing 3s ease-in-out .7s infinite}
+@keyframes drop{from{opacity:0;translate:0 -40px}to{opacity:1;translate:0 0}}
+@keyframes swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+#lights circle{animation:blink 1.6s ease-in-out infinite}
+#lights circle:nth-child(2n){animation-delay:.5s}
+#lights circle:nth-child(3n){animation-delay:1s}
+@keyframes blink{50%{opacity:.25}}
+#star{transform-box:fill-box;transform-origin:center;animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.2);filter:drop-shadow(0 0 8px #ffc933)}}
+.flake{position:fixed;top:-20px;color:#fff;text-shadow:0 0 3px #6d8a9c;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh) rotate(360deg)}}
+button{transition:transform .15s}button:active{transform:scale(.96)}
+#menu{position:fixed;top:10px;right:10px;width:44px;height:44px;padding:0;margin:0;font-size:1.4rem;background:#1f3329;z-index:2}
+main{padding-top:62px}
+#side{margin:0 0 0 auto;height:100%;max-height:100%;width:min(75vw,260px);border-radius:20px 0 0 20px;padding-top:40px}
+#side[open]{animation:slide .25s ease-out}
+@keyframes slide{from{translate:100% 0}}
+#snow{filter:drop-shadow(0 2px 2px #0004)}
+#snow>g{transform-box:fill-box;transform-origin:50% 100%;animation:settle 14s ease-out both}
+@keyframes settle{from{opacity:0;transform:scaleY(0)}30%{opacity:1}to{opacity:1;transform:scaleY(1)}}
+.flake.dot{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px #9fb6c4}
 </style>
 </head>
 <body>
+<button id="menu" type="button" aria-label="القائمة">☰</button>
+<dialog id="side">
+  <button id="open" type="button" class="alt">أنا صاحب الشجرة</button>
+  <button type="button" id="sideClose" class="alt">إغلاق</button>
+</dialog>
 <main>
   <h1 id="title"></h1>
   <p>اكتبلي أي حاجة نفسك تقولهالي جوه هدية، وهقراها يوم 1 يناير 🎄</p>
@@ -39,14 +65,15 @@ dialog::backdrop{background:#0008}
     <path d="M180 190 330 365H30Z" fill="#1f4d38"/>
     <path d="M180 110 300 275H60Z" fill="#27614a"/>
     <path d="M180 35 265 180H95Z" fill="#2f7558"/>
-    <path d="m180 8 8 18 20 2-15 14 5 20-18-10-18 10 5-20-15-14 20-2z" fill="#e2a81f"/>
+    <path id="star" d="m180 8 8 18 20 2-15 14 5 20-18-10-18 10 5-20-15-14 20-2z" fill="#e2a81f"/>
     <ellipse cx="180" cy="402" rx="120" ry="8" fill="#0002"/>
+    <g id="snow" fill="#fff"><g style="animation-delay:3s"><path d="M95 178 q14.2 -11 28.3 0 q14.2 -16 28.3 0 q14.2 -11 28.3 0 q14.2 -16 28.3 0 q14.2 -11 28.3 0 q14.2 -16 28.3 0 q-14.2 13 -28.3 0 q-14.2 6 -28.3 0 q-14.2 6 -28.3 0 q-14.2 13 -28.3 0 q-14.2 6 -28.3 0 q-14.2 6 -28.3 0z"/></g><g style="animation-delay:6s"><path d="M60 273 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0 q-15.0 6 -30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0 q-15.0 6 -30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0z"/></g><g style="animation-delay:9s"><path d="M30 363 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q15.0 -11 30.0 0 q15.0 -16 30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0 q-15.0 6 -30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0 q-15.0 6 -30.0 0 q-15.0 13 -30.0 0 q-15.0 6 -30.0 0 q-15.0 6 -30.0 0 q-15.0 13 -30.0 0z"/></g><g style="animation-delay:1s"><path d="M180 35 213 91q-9 7-16-2-8 12-17 1-9 11-17-1-7 9-16 2z"/></g><g style="animation-delay:0s"><path d="M55 402q30-20 70-12t60-4q45-10 75 3t45 13q-125 14-250 0z"/></g></g>
+    <g id="lights"><circle cx="150" cy="135" r="5" fill="#ffd54a"/><circle cx="212" cy="165" r="5" fill="#ff6b5e"/><circle cx="120" cy="255" r="5" fill="#7fd4ff"/><circle cx="190" cy="225" r="5" fill="#ffd54a"/><circle cx="245" cy="262" r="5" fill="#ff9ad5"/><circle cx="90" cy="345" r="5" fill="#ff6b5e"/><circle cx="170" cy="355" r="5" fill="#7fd4ff"/><circle cx="260" cy="335" r="5" fill="#ffd54a"/><circle cx="180" cy="75" r="5" fill="#ff9ad5"/><circle cx="160" cy="295" r="5" fill="#ff9ad5"/></g>
     <g id="gifts" font-size="28" text-anchor="middle"></g>
   </svg>
   <p id="count"></p>
   <p id="status" role="status"></p>
   <button id="add">🎁 اكتبلي هدية</button>
-  <button id="open" class="alt">أنا صاحب الشجرة</button>
 </main>
 
 <dialog id="addBox">
@@ -111,7 +138,10 @@ async function load(){
 }
 
 $("#add").onclick = () => $("#addBox").showModal();
-$("#open").onclick = () => $("#openBox").showModal();
+$("#open").onclick = () => { $("#side").close(); $("#openBox").showModal(); };
+$("#menu").onclick = () => $("#side").showModal();
+$("#sideClose").onclick = () => $("#side").close();
+$("#side").onclick = e => { if(e.target === e.currentTarget) e.currentTarget.close(); };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => {
   b.closest("dialog").close(); $("#list").textContent = ""; $("#openForm").reset();
 });
@@ -145,6 +175,14 @@ $("#openForm").onsubmit = async e => {
   }
 };
 load();
+
+// التلج
+for(let i=0;i<60;i++){
+  const f=document.createElement("span");
+  f.className=i%3?"flake dot":"flake"; f.textContent=i%3?"":"❄"; f.setAttribute("aria-hidden","true");
+  f.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*12}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s`;
+  document.body.append(f);
+}
 </script>
 </body>
 </html>
